@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Practice Lab</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+        
+        /* Dynamic Background Particles */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(52, 152, 219, 0.6);
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Color Palette */
+        .color-palette {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.05);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .color-option:hover {
+            transform: scale(1.2);
+        }
+        
+        .color-option.active {
+            border: 2px solid white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            transform: scale(1.2);
+        }
+        
+        /* Login Screen */
+        .login-screen {
+            padding: 40px;
+            text-align: center;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .login-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .login-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .login-title i {
+            animation: spin 20s infinite linear;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .login-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Login Form */
+        .login-form {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            max-width: 400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .login-form:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #ffeb3b;
+            background: white;
+            box-shadow: 0 0 20px rgba(255, 235, 59, 0.5);
+            transform: scale(1.02);
+        }
+        
+        .form-group:hover input {
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Buttons */
+        .login-btn {
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .login-btn:hover::before {
+            left: 100%;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #009688, #8bc34a);
+        }
+        
+        .guest-btn {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            color: white;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .guest-btn:hover {
+            background: white;
+            color: #6a11cb;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .demo-note {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Dynamic Color Highlights */
+        .color-highlight {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,107,107,0.3) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+            transition: transform 0.1s ease;
+            mix-blend-mode: screen;
+        }
+        
+        /* Feature Cards Hover Effects */
+        .feature-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .feature-card:hover::before {
+            left: 100%;
+        }
+        
+        /* Mouse Follow Glow Effect */
+        .mouse-glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(66, 133, 244, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: screen;
+            transition: transform 0.1s ease;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            .login-screen, .main-content {
+                padding: 20px;
+            }
+            
+            .login-title {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .color-palette {
+                flex-wrap: wrap;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mouse Follow Glow -->
+    <div class="mouse-glow" id="mouseGlow"></div>
+    
+    <!-- Background Particles -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Dynamic Color Highlights -->
+    <div class="color-highlight" id="colorHighlight1" style="top: 20%; left: 10%;"></div>
+    <div class="color-highlight" id="colorHighlight2" style="top: 60%; right: 15%; background: radial-gradient(circle, rgba(107,255,206,0.3) 0%, transparent 70%);"></div>
+    <div class="color-highlight" id="colorHighlight3" style="bottom: 20%; left: 20%; background: radial-gradient(circle, rgba(255,206,107,0.3) 0%, transparent 70%);"></div>
+    
+    <div class="container">
+        <!-- Color Palette -->
+        <div class="color-palette" id="colorPalette">
+            <div class="color-option active" style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);" data-color1="#6a11cb" data-color2="#2575fc"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #2b6cb0 0%, #4c51bf 100%);" data-color1="#2b6cb0" data-color2="#4c51bf"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #805ad5 0%, #d53f8c 100%);" data-color1="#805ad5" data-color2="#d53f8c"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #38a169 0%, #2b6cb0 100%);" data-color1="#38a169" data-color2="#2b6cb0"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #dd6b20 0%, #805ad5 100%);" data-color1="#dd6b20" data-color2="#805ad5"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #e53e3e 0%, #dd6b20 100%);" data-color1="#e53e3e" data-color2="#dd6b20"></div>
+        </div>
+        
+        <!-- Login Screen -->
+        <div class="login-screen" id="loginScreen">
+            <h1 class="login-title">
+                <i class="fas fa-code"></i>
+                JavaScript Practice Lab
+            </h1>
+            <p class="login-subtitle">Practice interactive JavaScript features with hands-on examples</p>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="username"><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="username" placeholder="student">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-key"></i> Password</label>
+                    <input type="password" id="password" placeholder="......">
+                </div>
+                
+                <button class="login-btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Start Practice
+                </button>
+                
+                <button class="guest-btn" id="guestBtn">
+                    <i class="fas fa-user-friends"></i> Guest Access
+                </button>
+                
+                <div class="demo-note">
+                    Try: student / demo
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Code -->
+    <script>
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const mouseGlow = document.getElementById('mouseGlow');
+        const colorHighlight1 = document.getElementById('colorHighlight1');
+        const colorHighlight2 = document.getElementById('colorHighlight2');
+        const colorHighlight3 = document.getElementById('colorHighlight3');
+        const particles = document.getElementById('particles');
+        const loginBtn = document.getElementById('loginBtn');
+        const guestBtn = document.getElementById('guestBtn');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const colorOptions = document.querySelectorAll('.color-option');
+        
+        // Color palette for dynamic effects
+        const colors = [
+            { light: 'rgba(255,107,107,0.3)', medium: 'rgba(255,107,107,0.5)', strong: '#ff6b6b' },
+            { light: 'rgba(107,255,206,0.3)', medium: 'rgba(107,255,206,0.5)', strong: '#6bffce' },
+            { light: 'rgba(255,206,107,0.3)', medium: 'rgba(255,206,107,0.5)', strong: '#ffce6b' },
+            { light: 'rgba(107,147,255,0.3)', medium: 'rgba(107,147,255,0.5)', strong: '#6b93ff' },
+            { light: 'rgba(206,107,255,0.3)', medium: 'rgba(206,107,255,0.5)', strong: '#ce6bff' },
+            { light: 'rgba(107,255,255,0.3)', medium: 'rgba(107,255,255,0.5)', strong: '#6bffff' }
+        ];
+        
+        let currentColorIndex = 0;
+        let mouseX = 0;
+        let mouseY = 0;
+        
+        // Color palette functionality
+        colorOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove active class from all options
+                colorOptions.forEach(opt => opt.classList.remove('active'));
+                
+                // Add active class to clicked option
+                this.classList.add('active');
+                
+                // Get selected colors
+                const color1 = this.getAttribute('data-color1');
+                const color2 = this.getAttribute('data-color2');
+                
+                // Update login screen gradient
+                loginScreen.style.background = `linear-gradient(135deg, ${color1} 0%, ${color2} 100%)`;
+                
+                // Update body background
+                const lightColor1 = lightenColor(color1, 30);
+                const lightColor2 = lightenColor(color2, 30);
+                document.body.style.background = `linear-gradient(135deg, ${lightColor1} 0%, ${lightColor2} 100%)`;
+                
+                // Update particles color
+                updateParticlesColor(color1);
+            });
+        });
+        
+        // Helper function to lighten a hex color
+        function lightenColor(hex, percent) {
+            // Remove # if present
+            hex = hex.replace('#', '');
+            
+            // Parse r, g, b values
+            let r = parseInt(hex.substring(0, 2), 16);
+            let g = parseInt(hex.substring(2, 4), 16);
+            let b = parseInt(hex.substring(4, 6), 16);
+            
+            // Lighten each component
+            r = Math.min(255, Math.floor(r + (255 - r) * percent / 100));
+            g = Math.min(255, Math.floor(g + (255 - g) * percent / 100));
+            b = Math.min(255, Math.floor(b + (255 - b) * percent / 100));
+            
+            // Convert back to hex
+            return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+        }
+        
+        // Update particles color based on selected theme
+        function updateParticlesColor(color) {
+            const particles = document.querySelectorAll('.particle');
+            particles.forEach(particle => {
+                particle.style.background = `${color}80`; // 50% opacity
+            });
+        }
+        
+        // Create background particles
+        function createParticles() {
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random position
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                
+                // Random size
+                const size = Math.random() * 3 + 1;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                // Random color
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.background = color.light;
+                
+                // Random animation delay
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                
+                particles.appendChild(particle);
+            }
+        }
+        
+        // Mouse movement tracking
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // Update mouse glow position
+            mouseGlow.style.left = mouseX + 'px';
+            mouseGlow.style.top = mouseY + 'px';
+            
+            // Update color highlights position with slight delay for smooth effect
+            updateColorHighlights();
+            
+            // Change glow color based on mouse position
+            updateGlowColor();
+        });
+        
+        // Update color highlights with parallax effect
+        function updateColorHighlights() {
+            const speed = 0.02;
+            
+            // Calculate offsets based on mouse position
+            const offsetX1 = (mouseX - window.innerWidth / 2) * speed;
+            const offsetY1 = (mouseY - window.innerHeight / 2) * speed;
+            
+            const offsetX2 = (mouseX - window.innerWidth / 2) * -speed * 0.8;
+            const offsetY2 = (mouseY - window.innerHeight / 2) * -speed * 0.8;
+            
+            const offsetX3 = (mouseX - window.innerWidth / 2) * speed * 0.6;
+            const offsetY3 = (mouseY - window.innerHeight / 2) * speed * 0.6;
+            
+            // Apply transforms
+            colorHighlight1.style.transform = `translate(${offsetX1}px, ${offsetY1}px)`;
+            colorHighlight2.style.transform = `translate(${offsetX2}px, ${offsetY2}px)`;
+            colorHighlight3.style.transform = `translate(${offsetX3}px, ${offsetY3}px)`;
+        }
+        
+        // Update glow color based on mouse position
+        function updateGlowColor() {
+            const colorIndex = Math.floor((mouseX / window.innerWidth) * colors.length);
+            currentColorIndex = colorIndex % colors.length;
+            
+            const color = colors[currentColorIndex];
+            mouseGlow.style.background = `radial-gradient(circle, ${color.medium} 0%, transparent 70%)`;
+        }
+        
+        // Interactive form effects
+        usernameInput.addEventListener('focus', () => {
+            const color = colors[(currentColorIndex + 1) % colors.length];
+            usernameInput.style.boxShadow = `0 0 25px ${color.strong}80`;
+            usernameInput.style.borderColor = color.strong;
+        });
+        
+        usernameInput.addEventListener('blur', () => {
+            usernameInput.style.boxShadow = '';
+            usernameInput.style.borderColor = 'transparent';
+        });
+        
+        passwordInput.addEventListener('focus', () => {
+            const color = colors[(currentColorIndex + 2) % colors.length];
+            passwordInput.style.boxShadow = `0 0 25px ${color.strong}80`;
+            passwordInput.style.borderColor = color.strong;
+        });
+        
+        passwordInput.addEventListener('blur', () => {
+            passwordInput.style.boxShadow = '';
+            passwordInput.style.borderColor = 'transparent';
+        });
+        
+        // Button hover effects with dynamic colors
+        loginBtn.addEventListener('mouseenter', () => {
+            const color = colors[currentColorIndex];
+            loginBtn.style.background = `linear-gradient(45deg, ${color.strong}, ${colors[(currentColorIndex + 2) % colors.length].strong})`;
+            loginBtn.style.transform = 'translateY(-5px) scale(1.05)';
+            loginBtn.style.boxShadow = `0 15px 25px ${color.medium}`;
+        });
+        
+        loginBtn.addEventListener('mouseleave', () => {
+            loginBtn.style.background = 'linear-gradient(45deg, #00b09b, #96c93d)';
+            loginBtn.style.transform = '';
+            loginBtn.style.boxShadow = '';
+        });
+        
+        guestBtn.addEventListener('mouseenter', () => {
+            const color = colors[(currentColorIndex + 1) % colors.length];
+            guestBtn.style.borderColor = color.strong;
+            guestBtn.style.color = color.strong;
+            guestBtn.style.transform = 'translateY(-5px) scale(1.05)';
+            guestBtn.style.boxShadow = `0 15px 25px ${color.medium}`;
+        });
+        
+        guestBtn.addEventListener('mouseleave', () => {
+            guestBtn.style.borderColor = 'rgba(255, 255, 255, 0.8)';
+            guestBtn.style.color = 'white';
+            guestBtn.style.transform = '';
+            guestBtn.style.boxShadow = '';
+        });
+        
+        // Form group hover effects
+        const formGroups = document.querySelectorAll('.form-group');
+        formGroups.forEach((group, index) => {
+            group.addEventListener('mouseenter', () => {
+                const color = colors[(currentColorIndex + index) % colors.length];
+                group.style.transform = 'translateX(10px)';
+                group.querySelector('label').style.color = color.strong;
+                group.querySelector('label').style.textShadow = `0 0 10px ${color.medium}`;
+            });
+            
+            group.addEventListener('mouseleave', () => {
+                group.style.transform = '';
+                group.querySelector('label').style.color = 'white';
+                group.querySelector('label').style.textShadow = '';
+            });
+        });
+        
+        // Title animation on hover
+        const loginTitle = document.querySelector('.login-title');
+        loginTitle.addEventListener('mouseenter', () => {
+            loginTitle.style.transform = 'scale(1.05)';
+            loginTitle.style.textShadow = '0 0 20px rgba(255,255,255,0.5)';
+        });
+        
+        loginTitle.addEventListener('mouseleave', () => {
+            loginTitle.style.transform = '';
+            loginTitle.style.textShadow = '';
+        });
+        
+        // Login function
+        function login() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (!username) {
+                // Pulse animation for empty field
+                usernameInput.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    usernameInput.style.animation = '';
+                }, 500);
+                return;
+            }
+            
+            // Success effect
+            loginBtn.innerHTML = '<i class="fas fa-check"></i> Success!';
+            loginBtn.style.background = 'linear-gradient(45deg, #2ecc71, #27ae60)';
+            
+            // Create confetti effect
+            createConfetti();
+            
+            // Redirect after delay (simulated)
+            setTimeout(() => {
+                alert(`Welcome ${username}! Starting practice session...`);
+                // In a real app, you would redirect or load the main content here
+            }, 1000);
+        }
+        
+        // Guest access
+        function continueAsGuest() {
+            // Visual feedback
+            guestBtn.innerHTML = '<i class="fas fa-user-check"></i> Guest Mode';
+            guestBtn.style.background = 'white';
+            guestBtn.style.color = '#6a11cb';
+            
+            // Create floating bubbles effect
+            createBubbles();
+            
+            setTimeout(() => {
+                alert('Welcome Guest! Enjoy the practice features.');
+            }, 800);
+        }
+        
+        // Create confetti effect
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.background = colors[i % colors.length].strong;
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.zIndex = '10000';
+                confetti.style.pointerEvents = 'none';
+                
+                document.body.appendChild(confetti);
+                
+                // Animate confetti
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 1000,
+                    easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+                });
+                
+                // Remove after animation
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+        
+        // Create floating bubbles
+        function createBubbles() {
+            for (let i = 0; i < 30; i++) {
+                const bubble = document.createElement('div');
+                bubble.style.position = 'fixed';
+                bubble.style.width = '20px';
+                bubble.style.height = '20px';
+                bubble.style.background = colors[i % colors.length].light;
+                bubble.style.borderRadius = '50%';
+                bubble.style.left = Math.random() * 100 + 'vw';
+                bubble.style.bottom = '-20px';
+                bubble.style.zIndex = '10000';
+                bubble.style.pointerEvents = 'none';
+                
+                document.body.appendChild(bubble);
+                
+                // Animate bubble
+                const animation = bubble.animate([
+                    { transform: 'translateY(0) scale(1)', opacity: 0.8 },
+                    { transform: `translateY(-${window.innerHeight}px) scale(0.5)`, opacity: 0 }
+                ], {
+                    duration: 2000 + Math.random() * 1000,
+                    easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+                });
+                
+                // Remove after animation
+                animation.onfinish = () => bubble.remove();
+            }
+        }
+        
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Event Listeners
+        loginBtn.addEventListener('click', login);
+        guestBtn.addEventListener('click', continueAsGuest);
+        
+        // Login with Enter key
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+        
+        // Initialize
+        window.onload = function() {
+            createParticles();
+            usernameInput.value = 'student';
+            passwordInput.value = 'demo';
+            usernameInput.focus();
+            
+            // Initial color cycle animation
+            let colorCycle = 0;
+            const colorPalette = document.querySelectorAll('.color-option');
+            
+            // Auto-cycle through colors every 5 seconds
+            setInterval(() => {
+                // Remove active class from all
+                colorPalette.forEach(opt => opt.classList.remove('active'));
+                
+                // Add active to next color
+                const nextColor = colorPalette[colorCycle % colorPalette.length];
+                nextColor.classList.add('active');
+                
+                // Trigger click to apply the color
+                nextColor.click();
+                
+                colorCycle++;
+            }, 5000);
+        };
+    </script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</body>
+</html>
